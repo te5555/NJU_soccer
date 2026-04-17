@@ -1,0 +1,158 @@
+# 南京大学足球比赛统计系统
+
+这是一个使用 `Python + Tkinter` 编写的图形化程序，用于统计 A 队和 B 队多场比赛中的球员数据，支持：
+
+- 导入球员名单
+- 单独添加球员
+- 管理多场比赛
+- 记录进球、助攻、黄牌、红牌
+- 处理比赛中的临时借调/换边
+- 自动汇总个人榜单
+- 导出榜单为 `CSV`
+- 自动保存赛季数据
+
+程序只依赖 Python 标准库，图形界面使用 `Tkinter`。在 Windows 和 macOS 上，官方 Python 安装包通常会直接提供它。
+
+## 运行方式
+
+### Windows
+
+1. 安装 Python 3（建议使用官方安装包，默认包含 `Tkinter`）
+2. 双击 `run_windows.bat`
+3. 或在终端执行：
+
+```bash
+py -3 app.py
+```
+
+### macOS
+
+1. 安装 Python 3（建议使用官方安装包，确保包含 `Tkinter`）
+2. 首次运行前执行：
+
+```bash
+chmod +x run_mac.command
+```
+
+3. 双击 `run_mac.command`
+4. 或在终端执行：
+
+```bash
+python3 app.py
+```
+
+## 打包方式
+
+注意：`PyInstaller` 需要在目标系统原生构建，因此：
+
+- Windows 的 `.exe` 需要在 Windows 上打包
+- macOS 的 `.app` 需要在 macOS 上打包
+
+### Windows `.exe`
+
+直接双击：
+
+```text
+package_windows.bat
+```
+
+或在终端执行：
+
+```bash
+py -3 -m pip install -r requirements-build.txt
+py -3 scripts/build_release.py windows
+```
+
+产物位于：
+
+```text
+release/windows/SoccerNJUStats.exe
+```
+
+### macOS `.app`
+
+首次执行：
+
+```bash
+chmod +x package_macos.command
+```
+
+然后双击 `package_macos.command`，或在终端执行：
+
+```bash
+python3 -m pip install -r requirements-build.txt
+python3 scripts/build_release.py macos --mac-arch universal2
+```
+
+产物位于：
+
+```text
+release/macos/SoccerNJUStats.app
+```
+
+如果你只想打某一种 Mac 架构，可把 `universal2` 改成 `arm64` 或 `x86_64`。
+
+## 导入名单格式
+
+### CSV
+
+表头至少包含：
+
+```text
+team,name
+```
+
+推荐完整格式：
+
+```text
+team,name,number
+A队,张三,10
+B队,李四,7
+```
+
+### JSON
+
+支持以下两种格式：
+
+```json
+{
+  "teams": {
+    "A队": ["张三", "王五"],
+    "B队": ["李四", "赵六"]
+  }
+}
+```
+
+```json
+{
+  "players": [
+    {"team": "A队", "name": "张三", "number": "10"},
+    {"team": "B队", "name": "李四", "number": "7"}
+  ]
+}
+```
+
+仓库内提供了示例名单：`sample_roster.csv`
+
+## 使用流程
+
+1. 导入球员名单
+2. 也可以在“球员名单”页单独添加球员
+3. 新建比赛
+4. 如有借调，在比赛页将球员从一队移动到另一队
+5. 添加技术统计事件
+6. 在“数据榜单”页查看赛季汇总
+7. 如有需要，导出为 CSV 或保存为 JSON
+
+## 自动保存
+
+程序会自动保存到系统用户目录：
+
+- Windows: `%APPDATA%/SoccerNJUStats/autosave.json`
+- macOS: `~/Library/Application Support/SoccerNJUStats/autosave.json`
+
+## 测试
+
+```bash
+python3 -m unittest discover -s tests -v
+```
